@@ -1,7 +1,9 @@
-// src/pages/Contacts.jsx
-import React, { useState, useMemo } from "react";
+// src/pages/Contacts.jsx - Admin Contact Management
+import React, { useState, useEffect, useMemo } from "react";
+import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import PremiumMessage from "../components/PremiumMessage";
+import axios from "axios";
+import { serverUrl } from "../config";
 import {
   FaCheckCircle,
   FaEnvelope,
@@ -12,122 +14,180 @@ import {
   FaTrashAlt,
   FaPaperPlane,
   FaFilter,
+  FaEye,
+  FaReply,
+  FaSpinner,
+  FaSearch,
+  FaCheck,
+  FaTimes,
+  FaExternalLinkAlt,
 } from "react-icons/fa";
 
-/**
- * Contacts management page — contains:
- * - Feature checklist
- * - Templates manager (create/edit/send)
- * - Analytics summary cards
- * - Bulk operations (CSV import + bulk delete)
- * - Segmentation / filtering UI
- * - Priority support ticket list
- *
- * NOTE: This is UI-only. Wire these actions to your admin API endpoints:
- *  - GET /admin/contacts
- *  - POST /admin/contacts/import
- *  - POST /admin/contacts/bulk-delete
- *  - GET /admin/contacts/analytics
- *  - GET/POST /admin/contacts/templates
- *  - GET /admin/support/tickets
- *  - POST /admin/support/tickets/:id/assign / escalate / respond
- */
-
-const initialTemplates = [
-  {
-    id: "tmpl-1",
-    name: "Order confirmation (Rossy)",
-    subject: "Your Rossy Hair order has been received",
-    snippet: "Thanks for ordering — we’ve received your order and will process it shortly.",
-  },
-  {
-    id: "tmpl-2",
-    name: "Shipping update",
-    subject: "Your Rossy Hair order is on the way!",
-    snippet: "Great news — your wig is in transit. Track here: ...",
-  },
-  {
-    id: "tmpl-3",
-    name: "Support - refund policy",
-    subject: "Rossy Hair — Refund & Return",
-    snippet: "We’re sorry to hear about that. Please find our refund policy...",
-  },
-];
-
-const demoTickets = [
-  {
-    id: "TCK-1001",
-    subject: "Order not delivered",
-    customer: "Ada I",
-    priority: "High",
-    status: "Open",
-    createdAt: "2025-08-10",
-  },
-  {
-    id: "TCK-1002",
-    subject: "Wrong wig color",
-    customer: "Chinelo O",
-    priority: "Medium",
-    status: "Open",
-    createdAt: "2025-08-12",
-  },
-  {
-    id: "TCK-1003",
-    subject: "How to maintain body wave?",
-    customer: "Sade K",
-    priority: "Low",
-    status: "Resolved",
-    createdAt: "2025-07-31",
-  },
-];
-
 const Contacts = () => {
-  const [templates, setTemplates] = useState(initialTemplates);
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const { token } = useSelector((state) => state.auth || {});
+  
+  // State management
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedContacts, setSelectedContacts] = useState(new Set());
   const [search, setSearch] = useState("");
-  const [segment, setSegment] = useState("All");
-  const [tickets] = useState(demoTickets);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState({});
+  const [counts, setCounts] = useState({});
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
 
-  // demo analytics values — replace with API data
-  const analytics = useMemo(
-    () => ({
-      totalMessages: 1248,
-      avgResponseMins: 45,
-      openTickets: tickets.filter((t) => t.status !== "Resolved").length,
-      automatedRepliesSent: 532,
-    }),
-    [tickets]
-  );
+  // Fetch contacts from API
+  const fetchContacts = async (page = 1) => {
+    try {
+      setLoading(true);
+      const response = await axios.get(`${serverUrl}/api/contact/admin/all`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params: {
+          page,
+          limit: 10,
+          status: statusFilter !== "all" ? statusFilter : undefined,
+          search: search.trim() || undefined,
+        },
+      });
 
-  // demo contact list (replace with GET /admin/contacts)
-  const contacts = [
-    { id: "c1", name: "Ada I", email: "ada@example.com", segment: "VIP", lastMessage: "Order not delivered" },
-    { id: "c2", name: "Chinelo O", email: "chinelo@example.com", segment: "New", lastMessage: "Wrong wig color" },
-    { id: "c3", name: "Sade K", email: "sade@example.com", segment: "Repeat", lastMessage: "How to maintain body wave?" },
-    { id: "c4", name: "Ngozi M", email: "ngozi@example.com", segment: "VIP", lastMessage: "Is this hair Brazilian?" },
-  ];
-
-  const filteredContacts = contacts.filter(
-    (c) => (segment === "All" || c.segment === segment) && (c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase()))
-  );
-
-  // --------- handlers (wire to APIs) ----------
-  const handleImportCSV = () => {
-    // TODO: open file picker & POST CSV to /admin/contacts/import
-    toast.success("CSV import triggered (wire to API)");
+      if (response.data.success) {
+        setContacts(response.data.data);
+        setPagination(response.data.pagination);
+        setCounts(response.data.counts);
+      }
+    } catch (error) {
+      console.error("Fetch contacts error:", error);
+      toast.error("Failed to fetch contacts");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // Initial fetch and refetch on filter changes
+  useEffect(() => {
+    fetchContacts(currentPage);
+  }, [statusFilter, currentPage, token]);
+
+  // Search with debounce
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setCurrentPage(1);
+      fetchContacts(1);
+    }, 500);
+    return () => clearTimeout(timeoutId);
+  }, [search]);
+
+  // Update contact status
+  const updateContactStatus = async (contactId, status, adminNotes = "") => {
+    try {
+      setActionLoading(true);
+      const response = await axios.put(
+        `${serverUrl}/api/contact/admin/${contactId}/status`,
+        { status, adminNotes },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (response.data.success) {
+        toast.success("Contact status updated");
+        fetchContacts(currentPage);
+        if (selectedContact && selectedContact._id === contactId) {
+          setSelectedContact(response.data.data);
+        }
+      }
+    } catch (error) {
+      console.error("Update status error:", error);
+      toast.error("Failed to update status");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Delete single contact
+  const deleteContact = async (contactId) => {
+    try {
+      setActionLoading(true);
+      const response = await axios.delete(
+        `${serverUrl}/api/contact/admin/${contactId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (response.data.success) {
+        toast.success("Contact deleted successfully");
+        fetchContacts(currentPage);
+        setSelectedContacts(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(contactId);
+          return newSet;
+        });
+        if (selectedContact && selectedContact._id === contactId) {
+          setShowDetailModal(false);
+          setSelectedContact(null);
+        }
+      }
+    } catch (error) {
+      console.error("Delete contact error:", error);
+      toast.error("Failed to delete contact");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Bulk delete contacts
   const handleBulkDelete = async () => {
     if (selectedContacts.size === 0) {
       toast.error("No contacts selected");
       return;
     }
-    // TODO: POST /admin/contacts/bulk-delete with selected IDs
-    toast.success(`Deleted ${selectedContacts.size} contact(s) (demo)`);
-    setSelectedContacts(new Set());
+
+    try {
+      setActionLoading(true);
+      const deletePromises = Array.from(selectedContacts).map(id =>
+        axios.delete(`${serverUrl}/api/contact/admin/${id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      );
+
+      await Promise.all(deletePromises);
+      toast.success(`${selectedContacts.size} contact(s) deleted successfully`);
+      setSelectedContacts(new Set());
+      fetchContacts(currentPage);
+    } catch (error) {
+      console.error("Bulk delete error:", error);
+      toast.error("Failed to delete some contacts");
+    } finally {
+      setActionLoading(false);
+      setShowDeleteConfirm(false);
+    }
   };
 
+  // View contact details
+  const viewContactDetails = async (contact) => {
+    try {
+      const response = await axios.get(
+        `${serverUrl}/api/contact/admin/${contact._id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (response.data.success) {
+        setSelectedContact(response.data.data);
+        setShowDetailModal(true);
+        
+        // Mark as read if it's unread
+        if (response.data.data.status === "unread") {
+          updateContactStatus(contact._id, "read");
+        }
+      }
+    } catch (error) {
+      console.error("View contact error:", error);
+      toast.error("Failed to load contact details");
+    }
+  };
+
+  // Handle contact selection
   const handleSelectContact = (id) => {
     setSelectedContacts((prev) => {
       const copy = new Set(prev);
@@ -137,275 +197,400 @@ const Contacts = () => {
     });
   };
 
-  const handleSendTemplate = (tmpl) => {
-    // TODO: POST /admin/contacts/send-template with contact(s) & template
-    toast.success(`Template "${tmpl.name}" queued to send`);
+  // Select all contacts on current page
+  const handleSelectAll = () => {
+    if (selectedContacts.size === contacts.length) {
+      setSelectedContacts(new Set());
+    } else {
+      setSelectedContacts(new Set(contacts.map(c => c._id)));
+    }
   };
 
-  const handleCreateTemplate = () => {
-    const newTmpl = {
-      id: `tmpl-${Date.now()}`,
-      name: `Untitled ${templates.length + 1}`,
-      subject: "New template",
-      snippet: "Write your message here...",
+  // Analytics data from counts
+  const analytics = useMemo(() => ({
+    totalMessages: counts.total || 0,
+    unreadMessages: counts.unread || 0,
+    readMessages: counts.read || 0,
+    repliedMessages: counts.replied || 0,
+  }), [counts]);
+
+  // Status badge component
+  const StatusBadge = ({ status }) => {
+    const statusConfig = {
+      unread: { color: "bg-red-100 text-red-700", label: "Unread" },
+      read: { color: "bg-yellow-100 text-yellow-700", label: "Read" },
+      replied: { color: "bg-green-100 text-green-700", label: "Replied" },
     };
-    setTemplates((prev) => [newTmpl, ...prev]);
-    toast.success("Template created");
+
+    const config = statusConfig[status] || statusConfig.unread;
+    return (
+      <span className={`px-2 py-1 text-xs rounded-full font-medium ${config.color}`}>
+        {config.label}
+      </span>
+    );
   };
 
-  const handleDeleteTemplate = (id) => {
-    setTemplates((prev) => prev.filter((t) => t.id !== id));
-    toast.success("Template deleted");
-    if (selectedTemplate?.id === id) setSelectedTemplate(null);
-  };
-
-  const handleAssignTicket = (id) => {
-    // TODO: POST /admin/support/tickets/:id/assign
-    toast.success(`Ticket ${id} assigned`);
-  };
-
-  const handleEscalateTicket = (id) => {
-    // TODO: POST /admin/support/tickets/:id/escalate
-    toast.success(`Ticket ${id} escalated`);
-  };
-
-  // --------- UI ----------
   return (
     <div className="p-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Contacts Management</h1>
-        <p className="text-gray-600">Manage customer contacts, templates and support tickets</p>
-        
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">Contact Management</h1>
+        <p className="text-gray-600">Manage customer inquiries and support messages</p>
       </header>
 
-      {/* Analytics + Quick Actions */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* Analytics cards */}
-        <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-3">
-                <FaChartLine className="text-2xl text-rossy-pink" />
-                <div>
-                  <h3 className="text-sm font-medium text-gray-600">Total Messages</h3>
-                  <p className="text-2xl font-bold text-gray-900">{analytics.totalMessages}</p>
-                </div>
-              </div>
+      {/* Analytics Dashboard */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3">
+            <FaChartLine className="text-2xl text-rossy-pink" />
+            <div>
+              <h3 className="text-sm font-medium text-gray-600">Total Messages</h3>
+              <p className="text-2xl font-bold text-gray-900">{analytics.totalMessages}</p>
             </div>
-            <p className="text-xs text-gray-500">Messages received across email, forms & chat.</p>
-          </div>
-
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-2">
-              <FaEnvelope className="text-2xl text-rossy-pink" />
-              <div>
-                <h3 className="text-sm font-medium text-gray-600">Automated Replies</h3>
-                <p className="text-2xl font-bold text-gray-900">{analytics.automatedRepliesSent}</p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">Auto-responses sent using templates.</p>
-          </div>
-
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-2">
-              <FaExclamationCircle className="text-2xl text-yellow-500" />
-              <div>
-                <h3 className="text-sm font-medium text-gray-600">Open Support Tickets</h3>
-                <p className="text-2xl font-bold text-gray-900">{analytics.openTickets}</p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">Tickets that need attention by support team.</p>
-          </div>
-
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-            <div className="flex items-center gap-3 mb-2">
-              <FaCheckCircle className="text-2xl text-green-500" />
-              <div>
-                <h3 className="text-sm font-medium text-gray-600">Avg. Response (mins)</h3>
-                <p className="text-2xl font-bold text-gray-900">{analytics.avgResponseMins}</p>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">Average response time to customers.</p>
           </div>
         </div>
 
-        {/* Quick actions / Bulk operations */}
-        <aside className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-          <h4 className="font-semibold text-gray-800 mb-3">Quick Actions</h4>
-
-          <div className="space-y-3">
-            <button
-              onClick={handleImportCSV}
-              className="w-full flex items-center gap-2 justify-center px-3 py-2 rounded-lg border border-dashed border-gray-300 hover:bg-rossy-pink/10 transition"
-            >
-              <FaUpload /> <span>Import contacts (CSV)</span>
-            </button>
-
-            <button
-              onClick={handleBulkDelete}
-              className="w-full flex items-center gap-2 justify-center px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition"
-            >
-              <FaTrashAlt /> <span>Delete selected</span>
-            </button>
-
-            <div className="mt-2">
-              <label className="text-xs text-gray-500">Segment</label>
-              <select
-                value={segment}
-                onChange={(e) => setSegment(e.target.value)}
-                className="w-full mt-1 p-2 border rounded-lg"
-              >
-                <option value="All">All</option>
-                <option value="VIP">VIP</option>
-                <option value="Repeat">Repeat</option>
-                <option value="New">New</option>
-              </select>
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3">
+            <FaExclamationCircle className="text-2xl text-red-500" />
+            <div>
+              <h3 className="text-sm font-medium text-gray-600">Unread</h3>
+              <p className="text-2xl font-bold text-gray-900">{analytics.unreadMessages}</p>
             </div>
           </div>
-        </aside>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3">
+            <FaEye className="text-2xl text-yellow-500" />
+            <div>
+              <h3 className="text-sm font-medium text-gray-600">Read</h3>
+              <p className="text-2xl font-bold text-gray-900">{analytics.readMessages}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex items-center gap-3">
+            <FaCheckCircle className="text-2xl text-green-500" />
+            <div>
+              <h3 className="text-sm font-medium text-gray-600">Replied</h3>
+              <p className="text-2xl font-bold text-gray-900">{analytics.repliedMessages}</p>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* Contacts table + Templates manager */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* Contacts list */}
-        <div className="lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
+      {/* Filters and Actions */}
+      <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
+          <div className="flex flex-col sm:flex-row gap-3 flex-1">
+            <div className="relative">
+              <FaSearch className="absolute left-3 top-3 text-gray-400" />
               <input
                 type="text"
-                placeholder="Search contacts by name or email"
+                placeholder="Search by name, email, subject..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="px-3 py-2 border rounded-lg w-72"
+                className="pl-10 pr-4 py-2 border rounded-lg w-full sm:w-80"
               />
-              <button className="px-3 py-2 rounded-lg border hover:bg-gray-50 flex items-center gap-2">
-                <FaFilter /> Filter
-              </button>
             </div>
-            <div className="text-sm text-gray-500">Showing {filteredContacts.length} contacts</div>
+            
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-2 border rounded-lg"
+            >
+              <option value="all">All Status</option>
+              <option value="unread">Unread</option>
+              <option value="read">Read</option>
+              <option value="replied">Replied</option>
+            </select>
           </div>
 
-          <div className="space-y-3">
-            {filteredContacts.map((c) => (
-              <div key={c.id} className="flex items-center justify-between gap-4 p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <input
-                    aria-label={`Select ${c.name}`}
-                    type="checkbox"
-                    checked={selectedContacts.has(c.id)}
-                    onChange={() => handleSelectContact(c.id)}
-                  />
-                  <div>
-                    <div className="font-medium text-gray-900">{c.name}</div>
-                    <div className="text-xs text-gray-500">{c.email} • <span className="italic">{c.segment}</span></div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={selectedContacts.size === 0 || actionLoading}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {actionLoading ? <FaSpinner className="animate-spin" /> : <FaTrashAlt />}
+              Delete Selected ({selectedContacts.size})
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Contacts Table */}
+      <section className="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={contacts.length > 0 && selectedContacts.size === contacts.length}
+                onChange={handleSelectAll}
+                className="rounded"
+              />
+              <span className="text-sm text-gray-600">
+                {pagination.totalItems || 0} contacts found
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <FaSpinner className="animate-spin text-2xl text-rossy-pink" />
+              <span className="ml-2 text-gray-600">Loading contacts...</span>
+            </div>
+          ) : contacts.length === 0 ? (
+            <div className="text-center py-12">
+              <FaEnvelope className="text-4xl text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-500">No contacts found</p>
+            </div>
+          ) : (
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <input
+                      type="checkbox"
+                      checked={contacts.length > 0 && selectedContacts.size === contacts.length}
+                      onChange={handleSelectAll}
+                      className="rounded"
+                    />
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {contacts.map((contact) => (
+                  <tr key={contact._id} className="hover:bg-gray-50">
+                    <td className="px-4 py-4">
+                      <input
+                        type="checkbox"
+                        checked={selectedContacts.has(contact._id)}
+                        onChange={() => handleSelectContact(contact._id)}
+                        className="rounded"
+                      />
+                    </td>
+                    <td className="px-4 py-4">
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{contact.name}</div>
+                        <div className="text-sm text-gray-500">{contact.email}</div>
+                        {contact.userId && (
+                          <div className="text-xs text-blue-600">User: {contact.userId.name}</div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="text-sm text-gray-900 line-clamp-2">{contact.subject}</div>
+                    </td>
+                    <td className="px-4 py-4">
+                      <StatusBadge status={contact.status} />
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="text-sm text-gray-500">
+                        {new Date(contact.createdAt).toLocaleDateString()}
+                      </div>
+                      <div className="text-xs text-gray-400">
+                        {new Date(contact.createdAt).toLocaleTimeString()}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => viewContactDetails(contact)}
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                          title="View Details"
+                        >
+                          <FaEye />
+                        </button>
+                        <button
+                          onClick={() => deleteContact(contact._id)}
+                          disabled={actionLoading}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                          title="Delete"
+                        >
+                          <FaTrashAlt />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* Pagination */}
+        {pagination.totalPages > 1 && (
+          <div className="px-4 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+            <div className="text-sm text-gray-700">
+              Showing {((currentPage - 1) * pagination.itemsPerPage) + 1} to{' '}
+              {Math.min(currentPage * pagination.itemsPerPage, pagination.totalItems)} of{' '}
+              {pagination.totalItems} results
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1 border rounded disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="px-3 py-1 bg-rossy-pink text-white rounded">
+                {currentPage}
+              </span>
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(pagination.totalPages, prev + 1))}
+                disabled={currentPage === pagination.totalPages}
+                className="px-3 py-1 border rounded disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Contact Detail Modal */}
+      {showDetailModal && selectedContact && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Contact Details</h3>
+                <button
+                  onClick={() => setShowDetailModal(false)}
+                  className="p-2 hover:bg-gray-100 rounded-lg"
+                >
+                  <FaTimes />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Name</label>
+                  <p className="text-gray-900">{selectedContact.name}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Email</label>
+                  <p className="text-gray-900">{selectedContact.email}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Status</label>
+                  <div className="mt-1">
+                    <StatusBadge status={selectedContact.status} />
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-sm text-gray-700">{c.lastMessage}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Templates manager */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-semibold">Email Templates</h4>
-            <div className="flex items-center gap-2">
-              <button onClick={handleCreateTemplate} className="px-3 py-1 rounded-lg bg-rossy-pink text-white text-sm">
-                Create
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {templates.map((t) => (
-              <div key={t.id} className="p-3 bg-gray-50 rounded-lg flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-medium text-gray-900">{t.name}</div>
-                  <div className="text-xs text-gray-500">{t.subject}</div>
-                  <div className="text-xs text-gray-400 mt-1">{t.snippet}</div>
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <button
-                    onClick={() => handleSendTemplate(t)}
-                    className="px-3 py-1 rounded-lg bg-green-600 text-white text-sm flex items-center gap-2"
-                  >
-                    <FaPaperPlane />Send
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSelectedTemplate(t);
-                      toast("Template open for edit (UI only)", { icon: "✏️" });
-                    }}
-                    className="px-3 py-1 rounded-lg border text-sm"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDeleteTemplate(t.id)}
-                    className="px-3 py-1 rounded-lg border text-sm text-red-600"
-                  >
-                    Delete
-                  </button>
+                  <label className="text-sm font-medium text-gray-600">Date Submitted</label>
+                  <p className="text-gray-900">
+                    {new Date(selectedContact.createdAt).toLocaleString()}
+                  </p>
                 </div>
               </div>
-            ))}
 
-            {selectedTemplate && (
-              <div className="mt-4 p-3 border rounded-lg bg-white">
-                <h5 className="font-medium mb-2">Editing: {selectedTemplate.name}</h5>
-                <textarea
-                  rows={6}
-                  defaultValue={`${selectedTemplate.subject}\n\n${selectedTemplate.snippet}`}
-                  className="w-full p-2 border rounded"
-                />
-                <div className="flex justify-end mt-2 gap-2">
+              <div className="mb-6">
+                <label className="text-sm font-medium text-gray-600">Subject</label>
+                <p className="text-gray-900 bg-gray-50 p-3 rounded-lg mt-1">
+                  {selectedContact.subject}
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <label className="text-sm font-medium text-gray-600">Message</label>
+                <p className="text-gray-900 bg-gray-50 p-3 rounded-lg mt-1 whitespace-pre-wrap">
+                  {selectedContact.message}
+                </p>
+              </div>
+
+              {selectedContact.adminNotes && (
+                <div className="mb-6">
+                  <label className="text-sm font-medium text-gray-600">Admin Notes</label>
+                  <p className="text-gray-900 bg-yellow-50 p-3 rounded-lg mt-1">
+                    {selectedContact.adminNotes}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                {selectedContact.status !== "replied" && (
                   <button
-                    onClick={() => {
-                      setSelectedTemplate(null);
-                      toast.success("Changes saved (demo)");
-                    }}
-                    className="px-3 py-1 rounded-lg bg-rossy-pink text-white"
+                    onClick={() => updateContactStatus(selectedContact._id, "replied")}
+                    disabled={actionLoading}
+                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
                   >
-                    Save
+                    {actionLoading ? <FaSpinner className="animate-spin" /> : <FaReply />}
+                    Mark as Replied
                   </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+                )}
+                
+                {selectedContact.status === "unread" && (
+                  <button
+                    onClick={() => updateContactStatus(selectedContact._id, "read")}
+                    disabled={actionLoading}
+                    className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50"
+                  >
+                    {actionLoading ? <FaSpinner className="animate-spin" /> : <FaCheck />}
+                    Mark as Read
+                  </button>
+                )}
 
-      {/* Priority Support Ticket System */}
-      <section className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-gray-900">Priority Support Tickets</h3>
-          <div className="text-sm text-gray-500">Manage and escalate priority issues</div>
-        </div>
-
-        <div className="space-y-3">
-          {tickets.map((t) => (
-            <div key={t.id} className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
-              <div>
-                <div className="flex items-center gap-3">
-                  <div className="font-medium">{t.subject}</div>
-                  <span className={`px-2 py-0.5 text-xs rounded-full ${t.priority === "High" ? "bg-red-100 text-red-700" : t.priority === "Medium" ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>
-                    {t.priority}
-                  </span>
-                </div>
-                <div className="text-xs text-gray-500">{t.customer} • {t.createdAt} • {t.status}</div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button onClick={() => handleAssignTicket(t.id)} className="px-3 py-1 rounded-lg border text-sm">Assign</button>
-                <button onClick={() => handleEscalateTicket(t.id)} className="px-3 py-1 rounded-lg bg-red-600 text-white text-sm">Escalate</button>
+                <button
+                  onClick={() => deleteContact(selectedContact._id)}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                >
+                  {actionLoading ? <FaSpinner className="animate-spin" /> : <FaTrashAlt />}
+                  Delete
+                </button>
               </div>
             </div>
-          ))}
+          </div>
         </div>
-      </section>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="text-center">
+              <FaExclamationCircle className="text-4xl text-red-500 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Confirm Delete</h3>
+              <p className="text-gray-600 mb-6">
+                Are you sure you want to delete {selectedContacts.size} selected contact(s)?
+                This action cannot be undone.
+              </p>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => setShowDeleteConfirm(false)}
+                  disabled={actionLoading}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleBulkDelete}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                >
+                  {actionLoading ? <FaSpinner className="animate-spin" /> : <FaTrashAlt />}
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -8,7 +8,7 @@ import {
   increaseQuantity,
   decreaseQuantity,
   setOrderCount,
-} from "../redux/orebiSlice";
+} from "../redux/rossySlice";
 import { emptyCart } from "../assets/images";
 import Container from "../components/Container";
 import PriceFormat from "../components/PriceFormat";
@@ -26,9 +26,9 @@ import {
 
 const Cart = () => {
   const dispatch = useDispatch();
-  const products = useSelector((state) => state.orebiReducer.products);
-  const userInfo = useSelector((state) => state.orebiReducer.userInfo);
-  const orderCount = useSelector((state) => state.orebiReducer.orderCount);
+  const products = useSelector((state) => state.rossyReducer.products);
+const userInfo = useSelector((state) => state.rossyReducer.userInfo);
+const orderCount = useSelector((state) => state.rossyReducer.orderCount);
   const [totalAmt, setTotalAmt] = useState(0);
   const [discount, setDiscount] = useState(0);
   const [addresses, setAddresses] = useState([]);

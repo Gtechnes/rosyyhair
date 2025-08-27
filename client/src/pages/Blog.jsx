@@ -1,3 +1,4 @@
+// src/pages/Blog.js
 import {
   IoCalendarOutline,
   IoBookOutline,
@@ -15,174 +16,100 @@ const Blog = () => {
         <div className="max-w-4xl mx-auto text-center">
           {/* Coming Soon Header */}
           <div className="mb-12">
-            <div className="inline-flex items-center justify-center w-24 h-24 bg-gray-900 rounded-full mb-6">
+            <div className="inline-flex items-center justify-center w-24 h-24 bg-pink-600 rounded-full mb-6">
               <IoBookOutline className="w-12 h-12 text-white" />
             </div>
-            <h1 className="text-5xl font-bold text-gray-900 mb-4">
-              Blog Coming Soon
-            </h1>
+            <h1 className="text-5xl font-bold text-gray-900 mb-4">Rossy Hair Blog — Coming Soon</h1>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              We&apos;re working hard to bring you amazing content about
-              fashion, style tips, and the latest trends. Stay tuned!
+              We&apos;re working on a hub for wig care, styling guides, product reviews, and beauty inspiration. Stay tuned!
             </p>
           </div>
 
           {/* Features Preview */}
           <div className="grid md:grid-cols-3 gap-8 mb-12">
             <div className="bg-white rounded-lg p-6 shadow-md">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                <IoPencilOutline className="w-8 h-8 text-blue-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-full mb-4">
+                <IoPencilOutline className="w-8 h-8 text-pink-600" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Style Guides
-              </h3>
-              <p className="text-gray-600">
-                Expert fashion advice and styling tips to help you look your
-                best.
-              </p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Wig Care</h3>
+              <p className="text-gray-600">Tips to keep your wig soft, tangle-free, and long-lasting.</p>
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow-md">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-                <IoCalendarOutline className="w-8 h-8 text-green-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-full mb-4">
+                <IoCalendarOutline className="w-8 h-8 text-pink-600" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Seasonal Trends
-              </h3>
-              <p className="text-gray-600">
-                Stay updated with the latest fashion trends and seasonal
-                collections.
-              </p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Styling Tutorials</h3>
+              <p className="text-gray-600">Step-by-step guides for everyday looks and special events.</p>
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow-md">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
-                <IoBookOutline className="w-8 h-8 text-purple-600" />
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-50 rounded-full mb-4">
+                <IoBookOutline className="w-8 h-8 text-pink-600" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Brand Stories
-              </h3>
-              <p className="text-gray-600">
-                Discover the stories behind your favorite brands and designers.
-              </p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Product Reviews</h3>
+              <p className="text-gray-600">Honest reviews to help you choose the right pieces.</p>
             </div>
           </div>
 
-          {/* Mockup Blog Posts */}
+          {/* Mock Posts */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-8">
-              What to Expect
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-8">What to Expect</h2>
             <div className="grid md:grid-cols-2 gap-6">
-              {/* Mock Blog Post 1 */}
-              <div className="bg-white rounded-lg shadow-md overflow-hidden opacity-75">
+              {/* Post */}
+              <div className="bg-white rounded-lg shadow-md overflow-hidden">
                 <div className="h-48 bg-gradient-to-r from-pink-400 to-purple-600"></div>
                 <div className="p-6">
-                  <div className="flex items-center text-sm text-gray-500 mb-2">
-                    <IoCalendarOutline className="w-4 h-4 mr-1" />
-                    Coming Soon
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    10 Must-Have Fashion Pieces for Every Season
-                  </h3>
-                  <p className="text-gray-600 text-sm">
-                    Discover the essential fashion pieces that will keep you
-                    stylish throughout the year...
-                  </p>
+                  <div className="flex items-center text-sm text-gray-500 mb-2"><IoCalendarOutline className="w-4 h-4 mr-1" />Coming Soon</div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Wig Care: Washing & Storage</h3>
+                  <p className="text-gray-600 text-sm">How to wash, condition, and store your wig for maximum lifespan...</p>
                 </div>
               </div>
 
-              {/* Mock Blog Post 2 */}
-              <div className="bg-white rounded-lg shadow-md overflow-hidden opacity-75">
+              <div className="bg-white rounded-lg shadow-md overflow-hidden">
                 <div className="h-48 bg-gradient-to-r from-blue-400 to-teal-600"></div>
                 <div className="p-6">
-                  <div className="flex items-center text-sm text-gray-500 mb-2">
-                    <IoCalendarOutline className="w-4 h-4 mr-1" />
-                    Coming Soon
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    How to Build a Capsule Wardrobe on a Budget
-                  </h3>
-                  <p className="text-gray-600 text-sm">
-                    Learn how to create a versatile and stylish wardrobe without
-                    breaking the bank...
-                  </p>
+                  <div className="flex items-center text-sm text-gray-500 mb-2"><IoCalendarOutline className="w-4 h-4 mr-1" />Coming Soon</div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Choosing the Right Cap Size & Texture</h3>
+                  <p className="text-gray-600 text-sm">Find the perfect fit and hair texture for your lifestyle and style goals...</p>
                 </div>
               </div>
 
-              {/* Mock Blog Post 3 */}
-              <div className="bg-white rounded-lg shadow-md overflow-hidden opacity-75">
+              <div className="bg-white rounded-lg shadow-md overflow-hidden">
                 <div className="h-48 bg-gradient-to-r from-yellow-400 to-orange-600"></div>
                 <div className="p-6">
-                  <div className="flex items-center text-sm text-gray-500 mb-2">
-                    <IoCalendarOutline className="w-4 h-4 mr-1" />
-                    Coming Soon
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Sustainable Fashion: Making Eco-Friendly Choices
-                  </h3>
-                  <p className="text-gray-600 text-sm">
-                    Explore how to make more sustainable fashion choices that
-                    are good for you and the planet...
-                  </p>
+                  <div className="flex items-center text-sm text-gray-500 mb-2"><IoCalendarOutline className="w-4 h-4 mr-1" />Coming Soon</div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Styling on a Budget</h3>
+                  <p className="text-gray-600 text-sm">Affordable tools and techniques to get great results at home...</p>
                 </div>
               </div>
 
-              {/* Mock Blog Post 4 */}
-              <div className="bg-white rounded-lg shadow-md overflow-hidden opacity-75">
+              <div className="bg-white rounded-lg shadow-md overflow-hidden">
                 <div className="h-48 bg-gradient-to-r from-green-400 to-blue-600"></div>
                 <div className="p-6">
-                  <div className="flex items-center text-sm text-gray-500 mb-2">
-                    <IoCalendarOutline className="w-4 h-4 mr-1" />
-                    Coming Soon
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    Styling Tips from Fashion Experts
-                  </h3>
-                  <p className="text-gray-600 text-sm">
-                    Get insider tips from professional stylists on how to
-                    elevate your everyday looks...
-                  </p>
+                  <div className="flex items-center text-sm text-gray-500 mb-2"><IoCalendarOutline className="w-4 h-4 mr-1" />Coming Soon</div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Expert Styling Tips</h3>
+                  <p className="text-gray-600 text-sm">Pro tips from stylists to make your wig look effortlessly natural...</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Newsletter Signup */}
+          {/* Newsletter */}
           <div className="bg-white rounded-lg shadow-md p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Be the First to Know
-            </h2>
-            <p className="text-gray-600 mb-6">
-              Subscribe to our newsletter to get notified when our blog launches
-              and receive exclusive fashion content.
-            </p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Be the First to Know</h2>
+            <p className="text-gray-600 mb-6">Subscribe to our newsletter for blog updates, exclusive promos, and styling tips.</p>
             <div className="flex flex-col sm:flex-row max-w-md mx-auto gap-4">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="flex-1 px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
-              />
-              <button className="bg-gray-900 text-white px-8 py-3 rounded-md hover:bg-gray-800 transition-colors duration-200">
-                Subscribe
-              </button>
+              <input type="email" placeholder="Enter your email" className="flex-1 px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-pink-600 focus:border-transparent" />
+              <button className="bg-pink-600 text-white px-8 py-3 rounded-md hover:bg-pink-700 transition-colors duration-200">Subscribe</button>
             </div>
-            <p className="text-sm text-gray-500 mt-4">
-              We respect your privacy. Unsubscribe at any time.
-            </p>
+            <p className="text-sm text-gray-500 mt-4">We respect your privacy. Unsubscribe at any time.</p>
           </div>
 
-          {/* Back to Shopping */}
+          {/* Back to Shop */}
           <div className="mt-12">
-            <p className="text-gray-600 mb-4">
-              While you wait, check out our latest products!
-            </p>
-            <a
-              href="/shop"
-              className="inline-block bg-gray-900 text-white px-8 py-3 rounded-md hover:bg-gray-800 transition-colors duration-200"
-            >
-              Shop Now
-            </a>
+            <p className="text-gray-600 mb-4">While you wait, check out our latest wig collections!</p>
+            <a href="/shop" className="inline-block bg-pink-600 text-white px-8 py-3 rounded-md hover:bg-pink-700 transition-colors duration-200">Shop Now</a>
           </div>
         </div>
       </Container>
