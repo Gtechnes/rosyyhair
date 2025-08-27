@@ -32,7 +32,7 @@ const Blog = () => {
                 <IoPencilOutline className="w-8 h-8 text-pink-600" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Wig Care</h3>
-              <p className="text-gray-600">Tips to keep your wig soft, tangle-free, and long-lasting.</p>
+              <p className="text-gray-600">Tips to keep your wig soft, tangle-free, and long-lasting.....</p>
             </div>
 
             <div className="bg-white rounded-lg p-6 shadow-md">
@@ -52,7 +52,7 @@ const Blog = () => {
             </div>
           </div>
 
-          {/* Mock Posts */}
+          {/* Mock Posts ok*/}
           <div className="mb-12">
             <h2 className="text-2xl font-bold text-gray-900 mb-8">What to Expect</h2>
             <div className="grid md:grid-cols-2 gap-6">
