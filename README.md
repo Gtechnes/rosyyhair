@@ -509,6 +509,6 @@ Get the complete source code at: **[Your BuyMeACoffee Link]**
 
 ---
 
-**Built with ❤️ by [Your Name]**
+**Built with ❤️ by Gtechne**
 
-_Need custom modifications or have questions? Contact me at [noor.jsdivs@gmail.com]_
+_Need custom modifications or have questions? Contact me at [Gtechnes@gmail.com]_
