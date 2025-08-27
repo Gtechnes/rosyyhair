@@ -1,9 +1,187 @@
-# 🛒 Orebi Shopping - Full Stack E-commerce Platform
+💇‍♀️ RossyHair - Full Stack Wig & Hair E-commerce Platform
 
-A complete, production-ready e-commerce solution built with modern technologies including React.js, Node.js, Express, MongoDB, Redux Toolkit, Tailwind CSS, and Stripe payment integration.
-
+A modern, production-ready hair & wig e-commerce solution built with React.js, Node.js, Express, MongoDB, Redux Toolkit, Tailwind CSS, and Stripe/PayPal payment integration.
 ![Orebi Shopping Platform](./public/thumbnail.png)
 
+🌟 Features
+Customer Features
+
+Wig & Hair Catalog: Browse wigs, extensions, and accessories with advanced filtering & search
+
+Shopping Cart: Add/remove items with real-time updates
+
+User Authentication: Secure login/register system
+
+Order Management: Place orders, track delivery history
+
+Payment Integration: Secure Stripe & PayPal checkout
+
+Responsive Design: Optimized for mobile, tablet, and desktop
+
+FAQ & Support: Common customer questions answered
+
+Hair Care Blog (Coming Soon)
+
+Admin Features
+
+Dashboard Analytics: Sales metrics & customer insights
+
+Product Management: Add, edit, delete wigs/hair products with image uploads
+
+Order Management: Process, track, and update orders
+
+Customer Management: Manage accounts & communication
+
+Category & Brand Management: Organize products efficiently
+
+Contact Management: Handle customer inquiries & emails
+
+Inventory Tracking: Real-time stock updates
+
+One-Click Refresh: Instant data sync across dashboard
+
+Technical Features
+
+MongoDB Import/Export: Easy data migration
+
+Environment Configs: Separate dev & production setup
+
+CORS Policy: Secure API integration
+
+Order Count Badges: Real-time admin notifications
+
+Custom Skeleton Loading: Smooth UI experience
+
+React Icons + Tailwind: Modern & responsive design system
+
+Redux Toolkit: Robust state management
+
+🏗️ Architecture
+📁 rossyhair/
+├── 📁 client/          # React.js Frontend (Customer Storefront)
+├── 📁 admin/           # React.js Admin Dashboard
+├── 📁 server/          # Node.js Backend API
+└── 📄 README.md        # Setup & Documentation
+
+🚀 Quick Start Guide
+Prerequisites
+
+Node.js (v18 or higher) → Download
+
+MongoDB Atlas → Sign up
+
+Cloudinary (for images) → Sign up
+
+Stripe & PayPal → Create accounts
+ | https://paypal.com
+
+1. Project Setup
+# Navigate into the project
+cd rossyhair
+
+# Install Server
+cd server && npm install
+
+# Install Client
+cd ../client && npm install
+
+# Install Admin
+cd ../admin && npm install
+
+2. Environment Variables
+
+Set up .env in each folder. Example for server:
+
+MONGODB_URI=your_mongodb_uri
+JWT_SECRET=super_secret_jwt
+SESSION_SECRET=session_secret
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=your_name
+CLOUDINARY_API_KEY=your_key
+CLOUDINARY_API_SECRET=your_secret
+
+# Email (SMTP / Gmail / SendGrid etc.)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your_email
+EMAIL_PASS=your_app_password
+EMAIL_FROM=your_email
+
+# Payments
+STRIPE_SECRET_KEY=sk_test_123
+PAYPAL_CLIENT_ID=your_paypal_client_id
+PAYPAL_CLIENT_SECRET=your_paypal_secret
+
+# URLs
+CLIENT_URL=http://localhost:5173
+ADMIN_URL=http://localhost:5174
+PORT=8000
+
+
+Clients (client/.env and admin/.env) only need:
+
+VITE_SERVER_URL=http://localhost:8000
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_123
+VITE_PAYPAL_CLIENT_ID=your_paypal_client_id
+
+🛠️ Running the App
+
+Run each service in separate terminals:
+
+# Backend
+cd server && npm run dev
+
+# Customer Storefront
+cd client && npm run dev
+
+# Admin Dashboard
+cd admin && npm run dev
+
+
+Customer Storefront → http://localhost:5173
+
+Admin Dashboard → http://localhost:5174
+
+API Server → http://localhost:8000
+
+📚 Additional Setup
+
+MongoDB Atlas: Create cluster, user, and whitelist IP (0.0.0.0/0 for dev)
+
+Cloudinary: Copy API keys from dashboard
+
+Stripe Webhooks: Add endpoint http://localhost:8000/webhook/stripe
+
+Email (Gmail): Enable 2FA → Generate App Password
+
+🎯 Tech Stack
+
+Frontend: React.js, Vite, Tailwind CSS, Redux Toolkit
+
+Backend: Node.js, Express.js, MongoDB, Mongoose
+
+Authentication: JWT
+
+File Uploads: Cloudinary
+
+Payments: Stripe + PayPal
+
+Emails: Nodemailer / SMTP
+
+Admin UI: React + Tailwind Dashboard
+
+🌟 Perfect For
+
+Entrepreneurs selling wigs & extensions
+
+Salons & beauty brands going online
+
+Freelancers & agencies building e-commerce stores
+
+Students learning full-stack e-commerce
+
+💇‍♀️ RossyHair — Built for beauty, powered by modern tech.
 ## 🌟 Features
 
 ### Customer Features
