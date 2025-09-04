@@ -45,8 +45,8 @@ export const headerNavigation = [
 const Header = () => {
   const location = useLocation();
   const { products, userInfo, orderCount } = useSelector(
-    (state) => state.orebiReducer
-  );
+  (state) => state.orebi // Changed from state.orebiReducer
+);
   let [isOpen, setIsOpen] = useState(false);
   const toggleMenu = () => {
     setIsOpen(!isOpen);
@@ -57,7 +57,11 @@ const Header = () => {
       {" "}
       <Container className="py-4 lg:py-6 flex items-center gap-x-3 md:gap-x-7 justify-between">
         <Link to={"/"} className="flex-shrink-0">
-          <img src={logo} alt="logo" className="h-5 w-auto" />
+          <img
+            src={logo}
+            alt="Rossy Hair Logo"
+            className="w-15 sm:w-14 transition-transform duration-200 group-hover:scale-105"
+          />
         </Link>
 
         <SearchInput />

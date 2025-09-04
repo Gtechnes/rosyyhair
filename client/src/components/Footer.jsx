@@ -18,9 +18,9 @@ const Footer = () => {
 
   const handleSubscription = () => {
     if (emailInfo === "") {
-      setErrMsg("Please provide an Email !");
+      setErrMsg("Please provide an email!");
     } else if (!emailValidation(emailInfo)) {
-      setErrMsg("Please give a valid Email!");
+      setErrMsg("Please provide a valid email!");
     } else {
       setSubscription(true);
       setErrMsg("");
@@ -35,13 +35,12 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           {/* Brand Section */}
           <div className="lg:col-span-1">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Orebi</h3>
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">Rossy Hair</h3>
             <p className="text-gray-600 mb-6 leading-relaxed">
-              Discover premium quality products with exceptional service. Your
-              trusted shopping destination for modern lifestyle essentials.
+              Premium human hair wigs, bundles and accessories — shipped across Nigeria and Africa.
             </p>
             <SocialLinks
-              className="text-gray-400 hover:text-gray-900"
+              className="text-black-600 hover:text-gray-900"
               iconStyle="w-5 h-5 transition-colors duration-200"
             />
           </div>
@@ -53,42 +52,27 @@ const Footer = () => {
             </h4>
             <ul className="space-y-3">
               <li>
-                <a
-                  href="/about"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
+                <a href="/about" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
                   About Us
                 </a>
               </li>
               <li>
-                <a
-                  href="/shop"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
+                <a href="/shop" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
                   Shop
                 </a>
               </li>
               <li>
-                <a
-                  href="/contact"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
+                <a href="/contact" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
                   Contact
                 </a>
               </li>
               <li>
-                <a
-                  href="/blog"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Blog
+                <a href="/orders" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Orders
                 </a>
               </li>
               <li>
-                <a
-                  href="/faq"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
+                <a href="/faq" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
                   FAQ
                 </a>
               </li>
@@ -97,48 +81,31 @@ const Footer = () => {
 
           {/* Categories */}
           <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-6">
-              Categories
-            </h4>
+            <h4 className="text-lg font-semibold text-gray-900 mb-6">Categories</h4>
             <ul className="space-y-3">
               <li>
-                <a
-                  href="/shop?category=Electronics"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Electronics
+                <a href="/shop?category=Wigs" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Wigs
                 </a>
               </li>
               <li>
-                <a
-                  href="/shop?category=Fashion"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Fashion
+                <a href="/shop?category=Bundles" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Bundles
                 </a>
               </li>
               <li>
-                <a
-                  href="/shop?category=Home & Garden"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Home & Garden
+                <a href="/shop?category=Closures" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Closures & Frontals
                 </a>
               </li>
               <li>
-                <a
-                  href="/shop?category=Sports"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Sports
+                <a href="/shop?category=Accessories" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Accessories
                 </a>
               </li>
               <li>
-                <a
-                  href="/shop?category=Beauty"
-                  className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm"
-                >
-                  Beauty
+                <a href="/shop?category=Care" className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm">
+                  Hair Care
                 </a>
               </li>
             </ul>
@@ -146,11 +113,9 @@ const Footer = () => {
 
           {/* Newsletter */}
           <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-6">
-              Stay Updated
-            </h4>
+            <h4 className="text-lg font-semibold text-gray-900 mb-6">Stay Updated</h4>
             <p className="text-gray-600 mb-4 text-sm leading-relaxed">
-              Subscribe to get updates on new products and exclusive offers.
+              Subscribe to get updates on new releases, restocks and exclusive offers.
             </p>
 
             {subscription ? (
@@ -194,28 +159,18 @@ const Footer = () => {
         <div className="border-t border-gray-100 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             {/* Copyright */}
-            <p className="text-gray-500 text-sm">
-              © 2025 Orebi. All rights reserved.
-            </p>
+            <p className="text-gray-500 text-sm">© 2025 Rossy Hair. All rights reserved.</p>
 
             {/* Payment Methods */}
             <div className="flex items-center gap-4">
               <span className="text-gray-500 text-sm">We accept:</span>
-              <img
-                src={paymentCard}
-                alt="Payment methods"
-                className="h-8 object-contain opacity-60"
-              />
+              <img src={paymentCard} alt="Payment methods" className="h-8 object-contain opacity-60" />
             </div>
 
             {/* Legal Links */}
             <div className="flex gap-6">
               {["Privacy Policy", "Terms of Service"].map((link) => (
-                <a
-                  key={link}
-                  href="#"
-                  className="text-gray-500 hover:text-gray-900 text-sm transition-colors duration-200"
-                >
+                <a key={link} href="#" className="text-gray-500 hover:text-gray-900 text-sm transition-colors duration-200">
                   {link}
                 </a>
               ))}

@@ -26,8 +26,8 @@ import {
 const Order = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const userInfo = useSelector((state) => state.orebiReducer.userInfo);
-  const cartProducts = useSelector((state) => state.orebiReducer.products);
+  const userInfo = useSelector((state) => state.orebi.userInfo);
+  const cartProducts = useSelector((state) => state.orebi.products);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

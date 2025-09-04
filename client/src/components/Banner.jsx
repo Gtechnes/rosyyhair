@@ -14,35 +14,37 @@ import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 
 const bannerData = [
   {
-    title: "Premium Collection",
-    subtitle: "Top selling smartphone and accessories",
+    title: "Luxury Lace Wigs",
+    subtitle: "Full density, natural hairline",
     description:
-      "Discover the latest in mobile technology with exclusive discounts",
-    discount: "Up to 40% off",
-    from: 599.99,
-    sale: "Limited Time",
+      "Hand-tied lace wigs with soft, tangle-free human hair — styled and ready to wear.",
+    discount: "Up to 30% off",
+    from: 149.99,
+    sale: "Best Seller",
     image: bannerImgOne,
-    buttonText: "Shop Collection",
+    buttonText: "Shop Wigs",
   },
   {
-    title: "Household Chairs",
-    subtitle: "The best deals on Chairs",
-    description: "Professional-grade chairs for creatives and professionals",
-    discount: "$250 off",
-    from: 2349.99,
-    sale: "Special Offer",
+    title: "Everyday Human Hair",
+    subtitle: "Durable | Affordable | Beautiful",
+    description:
+      "Browse our everyday collections — perfect for daily wear and long-term styling.",
+    discount: "$50 off bundles",
+    from: 89.99,
+    sale: "Bundle Deal",
     image: bannerImgTwo,
-    buttonText: "Explore Home Decor",
+    buttonText: "Explore Bundles",
   },
   {
-    title: "Lighting Excellence",
-    subtitle: "Premium lighting collection",
-    description: "Experience crystal-clear light with our curated selection",
+    title: "Bundles & Closures",
+    subtitle: "Mix & match for your perfect look",
+    description:
+      "Premium bundles, closures, and frontals — crafted for seamless blending and styling.",
     discount: "Free shipping",
-    from: 199.99,
-    sale: "Weekend Deal",
+    from: 69.99,
+    sale: "Limited Offer",
     image: bannerImgThree,
-    buttonText: "Shop Lights",
+    buttonText: "Shop Bundles",
   },
 ];
 
@@ -113,7 +115,7 @@ const Banner = () => {
             key={index}
             className="relative h-[70vh] min-h-[500px] max-h-[700px]"
           >
-            <div className="relative z-10 h-full bg-[#F3F3F3]">
+            <div className="relative z-10 h-full bg-[#FDF7F5]">
               {/* Background Pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-black/5 via-transparent to-black/10"></div>
               <div
@@ -239,13 +241,13 @@ const Banner = () => {
                   >
                     <div className="relative max-w-xs sm:max-w-sm lg:max-w-lg w-full">
                       {/* Glowing Background */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 rounded-3xl blur-3xl transform rotate-6"></div>
+                      <div className="absolute inset-0 bg-gradient-to-r from-pink-50 via-purple-50 to-yellow-50 rounded-3xl blur-3xl transform rotate-6"></div>
 
                       {/* Image Container */}
                       <div className="relative bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-3xl p-4 sm:p-6 lg:p-8 border border-gray-200/30">
                         <img
                           src={item?.image}
-                          alt={`Banner ${index + 1}`}
+                          alt={`${item?.title} banner`}
                           className="w-full h-auto max-h-48 sm:max-h-64 lg:max-h-[450px] object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-500"
                         />
                       </div>

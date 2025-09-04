@@ -5,7 +5,7 @@ import PriceFormat from "./PriceFormat";
 import { twMerge } from "tailwind-merge";
 
 const PriceContainer = ({ item, className }) => {
-  const { products } = useSelector((state) => state.orebiReducer);
+  const { products } = useSelector((state) => state.orebi);
   const [existingProduct, setExistingProduct] = useState(null);
   useEffect(() => {
     const availableItem = products.find(

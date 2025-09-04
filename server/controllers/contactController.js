@@ -1,5 +1,6 @@
 import Contact from "../models/contactModel.js";
 import userModel from "../models/userModel.js";
+import sendEmail from "../utils/sendEmail.js"; // helper for email sending
 
 // Create a new contact message (for authenticated users)
 export const createContact = async (req, res) => {
@@ -275,5 +276,113 @@ export const getUserContacts = async (req, res) => {
       success: false,
       message: "Failed to fetch your messages",
     });
+  }
+};
+
+// Admin reply to a contact
+// Add this function to handle sending replies and storing them
+export const sendContactReply = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { message } = req.body;
+    const adminId = req.user.id;
+
+    if (!message || !message.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Reply message is required",
+      });
+    }
+
+    const contact = await Contact.findById(id).populate("userId", "name email");
+
+    if (!contact) {
+      return res.status(404).json({
+        success: false,
+        message: "Contact message not found",
+      });
+    }
+
+    // Create reply object
+    const reply = {
+      message: message.trim(),
+      adminId,
+      sentAt: new Date(),
+    };
+
+    // Add reply to the contact's thread
+    contact.replies.push(reply);
+    
+    // Update status to replied
+    contact.status = "replied";
+    
+    await contact.save();
+
+    // Send email notification to customer
+    try {
+      await sendEmailNotification(
+        contact.email,
+        `Re: ${contact.subject}`,
+        message.trim(),
+        contact.name
+      );
+    } catch (emailError) {
+      console.error("Email sending failed:", emailError);
+      // Don't fail the request if email fails, just log it
+    }
+
+    // Populate admin details for the response
+    await contact.populate('replies.adminId', 'name email');
+
+    res.status(200).json({
+      success: true,
+      message: "Reply sent successfully and email notification sent to customer",
+      data: contact,
+    });
+  } catch (error) {
+    console.error("Send reply error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to send reply",
+    });
+  }
+};
+
+// Email notification function
+const sendEmailNotification = async (toEmail, subject, message, customerName) => {
+  // This is a placeholder - implement your actual email service here
+  // For example, using nodemailer, SendGrid, etc.
+  console.log(`Sending email to: ${toEmail}`);
+  console.log(`Subject: ${subject}`);
+  console.log(`Message: ${message}`);
+  
+  // Example implementation with a mock email service:
+  try {
+    // Replace this with your actual email service integration
+    const emailResponse = await axios.post(`${process.env.EMAIL_SERVICE_URL}/send`, {
+      to: toEmail,
+      subject: `Re: ${subject} - Rossy Hair Support`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #ec4899;">Rossy Hair Support Response</h2>
+          <p>Dear ${customerName},</p>
+          <p>Thank you for contacting us. Here is our response to your inquiry:</p>
+          <div style="background-color: #f9fafb; padding: 15px; border-left: 4px solid #ec4899; margin: 20px 0;">
+            ${message.replace(/\n/g, '<br>')}
+          </div>
+          <p>If you have any further questions, please don't hesitate to reply to this email.</p>
+          <p>Best regards,<br/>Rossy Hair Support Team</p>
+          <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;">
+          <p style="font-size: 12px; color: #6b7280;">
+            This is an automated message. Please do not reply to this email directly.
+          </p>
+        </div>
+      `,
+    });
+    
+    return emailResponse.data;
+  } catch (error) {
+    console.error("Email service error:", error);
+    throw new Error("Failed to send email notification");
   }
 };

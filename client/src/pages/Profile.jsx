@@ -12,7 +12,7 @@ import { FaSignOutAlt, FaUserCircle, FaCog, FaHeart } from "react-icons/fa";
 const Profile = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const userInfo = useSelector((state) => state.orebiReducer.userInfo);
+  const userInfo = useSelector((state) => state.orebi.userInfo);
 
   useEffect(() => {
     if (!userInfo) {

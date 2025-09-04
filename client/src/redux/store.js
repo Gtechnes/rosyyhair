@@ -1,3 +1,4 @@
+// src/redux/store.js - Fixed
 import { configureStore } from "@reduxjs/toolkit";
 import {
   persistStore,
@@ -11,17 +12,25 @@ import {
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 import orebiReducer from "./orebiSlice";
+import authReducer from "./authSlice";
 
-const persistConfig = {
-  key: "root",
-  version: 1,
+// Separate persist configs for each slice
+const authPersistConfig = {
+  key: "auth",
   storage,
 };
 
-const persistedReducer = persistReducer(persistConfig, orebiReducer);
+const orebiPersistConfig = {
+  key: "orebi",
+  storage,
+  blacklist: ['products'], // Don't persist cart products
+};
 
 export const store = configureStore({
-  reducer: { orebiReducer: persistedReducer },
+  reducer: {
+    orebi: persistReducer(orebiPersistConfig, orebiReducer),
+    auth: persistReducer(authPersistConfig, authReducer),
+  },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {

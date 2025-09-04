@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   userInfo: null,
+  token: null, // <-- add this
   products: [],
   orderCount: 0,
 };
@@ -10,6 +11,7 @@ export const orebiSlice = createSlice({
   name: "orebi",
   initialState,
   reducers: {
+    
     addToCart: (state, action) => {
       const item = state.products.find(
         (item) => item._id === action.payload._id

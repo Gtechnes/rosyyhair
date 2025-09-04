@@ -12,7 +12,7 @@ import { cn } from "./ui/cn";
 
 const AddToCartButton = ({ item, className }) => {
   const dispatch = useDispatch();
-  const { products } = useSelector((state) => state.orebiReducer);
+  const { products } = useSelector((state) => state.orebi);
   const [existingProduct, setExistingProduct] = useState(null);
   useEffect(() => {
     const availableItem = products.find(
